@@ -1,4 +1,4 @@
-/* Whipp offline dashboard prototype v0.2.1. No network or household access. */
+/* Whipp offline dashboard prototype v0.2.2. No network or household access. */
 const recipes = [
  ["Roasted tomato pasta",25,["Pasta","Cherry tomatoes","Olive oil","Basil"],["Roast tomatoes until soft.","Cook pasta and toss with tomatoes and basil."]],
  ["Lemon chicken traybake",40,["Chicken","Potatoes","Lemon","Green beans"],["Arrange chicken and potatoes on a tray.","Roast until chicken is fully cooked; serve with beans."]],
@@ -92,8 +92,8 @@ class WhippMealCardEditor extends HTMLElement {
    </style><div class="fields">
    <label>Appearance<select name="theme"><option value="auto">Automatic — Home Assistant theme</option><option value="light">Light</option><option value="dark">Dark</option></select><small>Choose the colour scheme for this card.</small></label>
    <label>Layout<select name="layout"><option value="auto">Automatic — responsive</option><option value="weekly">Weekly meal planner</option><option value="compact">Compact — upcoming meals</option><option value="list">List — vertical weekly planner</option></select><small>Choose a weekly view or a compact display for smaller panels.</small></label>
-   <label>Card title<input type="text" name="title" maxlength="100"><small>Change the heading displayed on the card.</small></label>
    <label data-compact-only hidden>Compact days<select name="compact_days"><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="4">4 days</option></select><small>Applies only to Compact layout. Automatic uses two upcoming days on narrow screens.</small></label>
+   <label>Card title<input type="text" name="title" maxlength="100"><small>Change the heading displayed on the card.</small></label>
    <label>Highlight accent<select name="accent"><option value="green">Green (default)</option><option value="blue">Blue outline</option><option value="amber">Amber outline</option><option value="rose">Rose outline</option></select></label>
    <label class="toggle"><input type="checkbox" name="show_header">Show header</label>
    <label class="toggle"><input type="checkbox" name="show_navigation">Show week navigation</label>

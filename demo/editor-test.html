@@ -14,6 +14,8 @@ try {
  assert(theme.value==="auto"&&layout.value==="weekly","Initial values");
  assert(events.length===0,"No event on setConfig");
  const compactGroup=editor.shadowRoot.querySelector("[data-compact-only]");
+ assert(layout.closest("label").nextElementSibling===compactGroup,"Compact settings immediately follow layout");
+ assert(compactGroup.nextElementSibling===editor.shadowRoot.querySelector('[name="title"]').closest("label"),"Title follows compact settings");
  assert(compactGroup.hidden&&getComputedStyle(compactGroup).display==="none","Compact settings hidden in weekly");
  theme.value="dark";theme.dispatchEvent(new Event("change"));
  assert(events.length===1&&events[0].detail.config.theme==="dark","Theme change");

@@ -1,3 +1,9 @@
+# v0.2.2 – Compact editor field order
+
+- Compact-only settings now appear directly beneath the Layout dropdown, ahead of Card title.
+- Hidden in Automatic, Weekly and List; retained preferences are unchanged.
+- Added browser regression assertions for the editor field order.
+
 # v0.2.1 – Conditional settings and release workflow fix
 
 - Compact day count appears only for Compact layout. The saved preference is retained when switching layouts.
