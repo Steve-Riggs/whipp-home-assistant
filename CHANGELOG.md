@@ -1,3 +1,11 @@
+# v0.4.0 – Recipe tools and appearance
+
+- Recipe popup/full-screen mobile option, scalable illustrative ingredient quantities, default servings and interactive checklist.
+- Optional weekly shopping checklist, grouped by ingredient and unit; temporary, per card, no external writes.
+- Optional food illustrations or local JPG photos with fallback; no bundled photography.
+- Corner radius and border visibility controls.
+- Added regression assertions for new features; offline demo only.
+
 # v0.3.1 – Colour settings organisation
 
 - Moved highlight accent and today's highlight toggle directly below the colour palette/custom colour controls, before Layout.

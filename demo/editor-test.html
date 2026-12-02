@@ -66,6 +66,24 @@ try {
  assert(card.shadowRoot.querySelector(".shell").style.getPropertyValue("--bg")==="#17231d","Invalid color rejected");
  assert(card.shadowRoot.querySelector("[data-ingredient]").checked,"Checklist preserved on rerender");
  palette.value="original";palette.dispatchEvent(new Event("change"));assert(custom.hidden,"Colors hidden outside custom");
+ card.setConfig({layout:"featured",recipe_view:"popup",show_shopping:true,image_mode:"illustration",corner_radius:8,show_borders:false,default_servings:4});
+ card.shadowRoot.querySelector(".featured-meal").click();
+ const dialog=card.shadowRoot.querySelector("dialog");
+ assert(dialog?.open,"Modal recipe opened");
+ assert(dialog.textContent.includes("4 servings"),"Default servings");
+ const ingredient=dialog.querySelector(".ingredient span").textContent;
+ dialog.querySelector('[data-action="servings-plus"]').click();
+ assert(card.shadowRoot.querySelector("dialog").textContent.includes("5 servings"),"Serving adjustment");
+ assert(card.shadowRoot.querySelector(".ingredient span").textContent!==ingredient,"Quantities scaled");
+ card.shadowRoot.querySelector('[data-action="close"]').click();
+ assert(!card.shadowRoot.querySelector("dialog"),"Modal closed");
+ card.shadowRoot.querySelector('[data-action="shopping"]').click();
+ assert(card.shadowRoot.querySelector(".shopping").textContent.includes("4 servings per meal"),"Shopping list");
+ const item=card.shadowRoot.querySelector("[data-shopping]");item.click();assert(item.checked,"Shopping checklist");
+ card.shadowRoot.querySelector('[data-action="clear-shopping"]').click();
+ assert(!card.shadowRoot.querySelector("[data-shopping]").checked,"Shopping checklist reset");
+ assert(card.shadowRoot.querySelector(".shell").style.getPropertyValue("--radius")==="8px","Radius config");
+ assert(card.shadowRoot.querySelector(".art"),"Illustrative artwork");
  result.textContent="PASS: editor smoke test";
 } catch(e){result.textContent="FAIL: "+e.message;throw e}
 </script></html>
