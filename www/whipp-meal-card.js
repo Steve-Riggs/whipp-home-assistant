@@ -1,0 +1,64 @@
+/* Whipp offline dashboard prototype v0.1.0. No network or household access. */
+const recipes = [
+ ["Roasted tomato pasta",25,["Pasta","Cherry tomatoes","Olive oil","Basil"],["Roast tomatoes until soft.","Cook pasta and toss with tomatoes and basil."]],
+ ["Lemon chicken traybake",40,["Chicken","Potatoes","Lemon","Green beans"],["Arrange chicken and potatoes on a tray.","Roast until chicken is fully cooked; serve with beans."]],
+ ["Mushroom risotto",35,["Rice","Mushrooms","Stock","Parmesan"],["Fry mushrooms.","Add rice and stock gradually; finish with Parmesan."]],
+ ["Bean and vegetable chilli",30,["Beans","Tomatoes","Peppers","Rice"],["Simmer beans, tomatoes and peppers.","Serve with cooked rice."]],
+ ["Salmon and greens",25,["Salmon","Broccoli","Potatoes"],["Cook potatoes and greens.","Bake salmon until fully cooked."]],
+ ["Vegetable flatbreads",20,["Flatbreads","Peppers","Hummus"],["Roast peppers.","Warm flatbreads and fill with hummus and peppers."]],
+ ["Sunday vegetable roast",45,["Carrots","Potatoes","Cauliflower"],["Chop vegetables.","Roast until tender."]]
+];
+const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+function monday(date = new Date()) {
+ const d = new Date(date); d.setHours(12,0,0,0); d.setDate(d.getDate() - (d.getDay()+6)%7); return d;
+}
+function dateAt(start,i) { const d=new Date(start); d.setDate(d.getDate()+i); return d; }
+function dateKey(d) { return [d.getFullYear(),d.getMonth()+1,d.getDate()].join("-"); }
+class WhippMealCard extends HTMLElement {
+ constructor(){ super(); this.attachShadow({mode:"open"}); this.offset=0; this.selected=null; this.config={theme:"auto",layout:"auto"}; }
+ setConfig(config){
+  if(!["auto","light","dark"].includes(config.theme??"auto")) throw new Error("Invalid theme");
+  if(!["auto","weekly","compact"].includes(config.layout??"auto")) throw new Error("Invalid layout");
+  this.config={theme:"auto",layout:"auto",...config}; this.render();
+ }
+ set hass(value){ this._hass=value; const dark=Boolean(value?.themes?.darkMode); if(dark!==this.haDark){this.haDark=dark;this.render();} }
+ connectedCallback(){ this.render(); }
+ getCardSize(){return 5;}
+ static getStubConfig(){return {theme:"auto",layout:"auto"};}
+ render(){
+  if(!this.shadowRoot)return;
+  const focused=this.shadowRoot.activeElement?.dataset?.focus;
+  const start=dateAt(monday(),this.offset*7), today=dateKey(new Date());
+  const index=days.findIndex((_,i)=>dateKey(dateAt(start,i))===today);
+  const fmt=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+  const recipeAt=i=>recipes[((i+this.offset)%7+7)%7];
+  const detail=this.selected===null?null:recipeAt(this.selected);
+  const theme=this.config.theme==="auto"?(this.haDark===undefined?"auto":this.haDark?"dark":"light"):this.config.theme;
+  this.shadowRoot.innerHTML=`<style>
+ :host{display:block;container-type:inline-size;font-family:var(--primary-font-family,system-ui,sans-serif)}
+ *{box-sizing:border-box} .shell{--bg:#faf8f3;--ink:#26382b;--muted:#607064;--line:#dedfd5;--tile:#fff;--accent:#dbeacb;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:18px}
+ .dark{--bg:#17231d;--ink:#eef2e9;--muted:#b4c3b5;--line:#38483d;--tile:#233128;--accent:#38563b}
+ @media(prefers-color-scheme:dark){.auto{--bg:#17231d;--ink:#eef2e9;--muted:#b4c3b5;--line:#38483d;--tile:#233128;--accent:#38563b}}
+ h2,h3,p{margin:0} header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap} .eyebrow,.meta{font-size:12px;color:var(--muted)} h2{font-size:25px}
+ nav{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:16px 0} button{font:inherit;color:inherit;background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:9px;cursor:pointer;min-height:44px} button:focus-visible{outline:3px solid #86a95a;outline-offset:2px}
+ .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px} .meal{text-align:left;display:flex;flex-direction:column;gap:8px;min-height:145px;overflow-wrap:anywhere} .today{background:var(--accent)} .name{font-weight:650} .day{font-size:12px;color:var(--muted)} .tag{font-size:11px;color:var(--muted)} .detail{background:var(--tile);border:1px solid var(--line);border-radius:14px;padding:15px;margin-top:12px} .detail ul,.detail ol{padding-left:22px;margin:8px 0} .detail h3{margin:10px 0} .footer{margin-top:12px;font-size:12px;color:var(--muted)}
+ .compact .week{grid-template-columns:1fr 1fr}.compact .meal{min-height:92px}.compact .extra{display:none}.compact .detail{max-height:240px;overflow:auto}
+ @container(max-width:650px){.weekly .week,.adaptive .week{grid-template-columns:repeat(2,minmax(0,1fr))}.meal{min-height:96px}}
+ @container(max-width:490px){.adaptive .extra{display:none}.adaptive .meal{min-height:100px}.shell{padding:12px}.detail{max-height:230px;overflow:auto}}
+ </style><section class="shell ${theme} ${this.config.layout==="auto"?"adaptive":this.config.layout}">
+ <header><div><p class="eyebrow">WHIPP · MEAL PLANNER</p><h2>What's cooking?</h2></div><span class="meta">Offline demo</span></header>
+ <nav aria-label="Week navigation"><button data-action="prev" data-focus="prev" aria-label="Previous week">‹</button><button data-action="reset" data-focus="reset">${fmt(start)} – ${fmt(dateAt(start,6))}</button><button data-action="next" data-focus="next" aria-label="Next week">›</button></nav>
+ <div class="week">${days.map((day,i)=>{const r=recipeAt(i);const visible=index<0?i<2:i===index||i===index+1;return `<button class="meal ${i===index?"today":""} ${visible?"":"extra"}" data-meal="${i}" data-focus="meal${i}" aria-expanded="${this.selected===i}"><span class="day">${i===index?"TONIGHT":i===index+1&&index>=0?"TOMORROW":day} · ${fmt(dateAt(start,i))}</span><span class="name">${r[0]}</span><span class="tag">${r[1]} min · View recipe</span></button>`;}).join("")}</div>
+ ${detail?`<section class="detail" aria-label="Recipe details"><header><h3>${detail[0]}</h3><button data-action="close" data-focus="close" aria-label="Close recipe">×</button></header><p class="meta">${detail[1]} minutes · Illustrative recipe</p><h3>Ingredients</h3><ul>${detail[2].map(x=>"<li>"+x+"</li>").join("")}</ul><h3>Instructions</h3><ol>${detail[3].map(x=>"<li>"+x+"</li>").join("")}</ol></section>`:""}
+ <p class="footer">Sample meals only · Not connected to Whipp</p></section>`;
+  this.shadowRoot.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+   const a=b.dataset.action; if(a==="prev")this.offset--;else if(a==="next")this.offset++;else if(a==="reset")this.offset=0;
+   if(a)this.selected=null;else this.selected=this.selected===Number(b.dataset.meal)?null:Number(b.dataset.meal);
+   this.render(); if(a==="close"&&focused?.startsWith("meal"))this.shadowRoot.querySelector('[data-focus="'+focused+'"]')?.focus();
+  }));
+  if(focused)this.shadowRoot.querySelector('[data-focus="'+focused+'"]')?.focus();
+ }
+}
+if(!customElements.get("whipp-meal-card"))customElements.define("whipp-meal-card",WhippMealCard);
+window.customCards=window.customCards||[];
+if(!window.customCards.some(c=>c.type==="whipp-meal-card"))window.customCards.push({type:"whipp-meal-card",name:"Whipp Meal Planner",description:"Offline sample meal planner"});
