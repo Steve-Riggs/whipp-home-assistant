@@ -46,6 +46,23 @@ try {
  assert(!compactGroup.hidden&&count.value==="4","Compact preference restored");
  editor.setConfig({...events.at(-1).detail.config,layout:"list"});
  assert(compactGroup.hidden,"External config update hides compact settings");
+ const palette=editor.shadowRoot.querySelector('[name="palette"]');
+ const custom=editor.shadowRoot.querySelector("[data-custom-only]");
+ assert(custom.hidden,"Custom colors initially hidden");
+ palette.value="custom";palette.dispatchEvent(new Event("change"));
+ assert(!custom.hidden,"Custom colors shown");
+ const bg=editor.shadowRoot.querySelector('[name="background_color"]');
+ bg.value="#123456";bg.dispatchEvent(new Event("change"));
+ card.setConfig({...events.at(-1).detail.config,layout:"featured"});
+ assert(card.shadowRoot.querySelector(".shell").style.getPropertyValue("--bg")==="#123456","Custom color applied");
+ assert(card.shadowRoot.querySelectorAll(".featured-meal").length===1,"Featured meal");
+ card.shadowRoot.querySelector(".featured-meal").click();
+ const check=card.shadowRoot.querySelector("[data-ingredient]");
+ assert(check,"Ingredient checklist available");check.click();assert(check.checked,"Ingredient checked");
+ card.setConfig({...events.at(-1).detail.config,layout:"featured",background_color:"red; color: red"});
+ assert(card.shadowRoot.querySelector(".shell").style.getPropertyValue("--bg")==="#17231d","Invalid color rejected");
+ assert(card.shadowRoot.querySelector("[data-ingredient]").checked,"Checklist preserved on rerender");
+ palette.value="original";palette.dispatchEvent(new Event("change"));assert(custom.hidden,"Colors hidden outside custom");
  result.textContent="PASS: editor smoke test";
 } catch(e){result.textContent="FAIL: "+e.message;throw e}
 </script></html>

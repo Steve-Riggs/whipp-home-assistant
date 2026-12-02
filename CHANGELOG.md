@@ -1,3 +1,11 @@
+# v0.3.0 – Colours, featured layout and recipe interaction
+
+- Five colour palettes including Home Assistant colours and seven custom colour pickers, visible only in Custom mode.
+- Featured meal layout, three text sizes, three spacing options and optional dates.
+- Interactive ingredient checklist in recipe details (temporary, resets on changing recipe or week).
+- Browser regression tests for custom colour validation, conditional editor, featured layout and checkboxes.
+- Existing configurations retain defaults. No live data or recipe photography yet.
+
 # v0.2.2 – Compact editor field order
 
 - Compact-only settings now appear directly beneath the Layout dropdown, ahead of Card title.

@@ -1,6 +1,6 @@
 # Whipp for Home Assistant
 
-Unofficial meal-planning dashboard project. **v0.2.2 offline frontend prototype; no live integration yet.** Not affiliated with Whipp.
+Unofficial meal-planning dashboard project. **v0.3.0 offline frontend prototype; no live integration yet.** Not affiliated with Whipp.
 
 ## Dashboard previews
 
@@ -38,9 +38,9 @@ theme: auto
 layout: auto
 ```
 
-Themes: auto, light, dark. Layouts: auto, weekly, compact, list. Compact displays 1–4 upcoming days including across the Sunday/Monday boundary. The compact day setting appears directly below the Layout dropdown only when Compact is selected; Automatic uses two upcoming days on narrow screens. This is an experimental frontend; not yet validated on real Home Assistant or NSPanel hardware. Marketplace installation and initial card rendering have been confirmed by the project owner. The initial visual editor has been confirmed by the project owner; the expanded editor needs testing.
+Themes: auto, light, dark. Layouts: auto, weekly, compact, list, featured. Compact displays 1–4 upcoming days including across the Sunday/Monday boundary. The compact day setting appears directly below the Layout dropdown only when Compact is selected; Automatic uses two upcoming days on narrow screens. This is an experimental frontend; not yet validated on real Home Assistant or NSPanel hardware. Marketplace installation and initial card rendering have been confirmed by the project owner. The initial visual editor has been confirmed by the project owner; the expanded editor needs testing.
 
-## Visual editor (v0.2.2)
+## Visual editor (v0.3.0)
 
 - Appearance: automatic, light or dark.
 - Layout: automatic, weekly, compact or vertical list.
@@ -48,6 +48,14 @@ Themes: auto, light, dark. Layouts: auto, weekly, compact, list. Compact display
 - Existing YAML configurations retain their previous defaults.
 - Changes are sent to Home Assistant's card preview and saved with the card configuration.
 - YAML remains available for advanced use.
+
+## New in v0.3.0
+
+- Full palettes: original, Home Assistant, slate, warm and custom.
+- Custom card, meal tile, main text, secondary text, border, highlight background and highlight text colours. Custom overrides the theme palette; transparent background still takes precedence.
+- Featured layout, font sizes, spacing and dates toggle.
+- Interactive ingredient checklist in recipe details (temporary per open recipe; not a shopping list).
+- No remote photographs or live data yet.
 
 ## Current findings and blocker
 
