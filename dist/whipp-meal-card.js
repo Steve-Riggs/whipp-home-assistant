@@ -1,4 +1,4 @@
-/* Whipp offline dashboard prototype v0.1.0. No network or household access. */
+/* Whipp offline dashboard prototype v0.1.1. No network or household access. */
 const recipes = [
  ["Roasted tomato pasta",25,["Pasta","Cherry tomatoes","Olive oil","Basil"],["Roast tomatoes until soft.","Cook pasta and toss with tomatoes and basil."]],
  ["Lemon chicken traybake",40,["Chicken","Potatoes","Lemon","Green beans"],["Arrange chicken and potatoes on a tray.","Roast until chicken is fully cooked; serve with beans."]],
@@ -24,6 +24,7 @@ class WhippMealCard extends HTMLElement {
  set hass(value){ this._hass=value; const dark=Boolean(value?.themes?.darkMode); if(dark!==this.haDark){this.haDark=dark;this.render();} }
  connectedCallback(){ this.render(); }
  getCardSize(){return 5;}
+ static getConfigElement(){return document.createElement("whipp-meal-card-editor");}
  static getStubConfig(){return {theme:"auto",layout:"auto"};}
  render(){
   if(!this.shadowRoot)return;
@@ -59,6 +60,45 @@ class WhippMealCard extends HTMLElement {
   if(focused)this.shadowRoot.querySelector('[data-focus="'+focused+'"]')?.focus();
  }
 }
+
+// Native visual editor, independent of external frontend libraries.
+class WhippMealCardEditor extends HTMLElement {
+ constructor(){
+  super();
+  this.attachShadow({mode:"open"});
+  this.shadowRoot.innerHTML=`<style>
+   :host{display:block;color:var(--primary-text-color,inherit);font-family:var(--primary-font-family,system-ui,sans-serif)}
+   .fields{display:grid;gap:18px;padding:12px 0}
+   label{display:grid;gap:7px;font-size:14px;font-weight:500}
+   select{box-sizing:border-box;width:100%;min-height:48px;padding:10px 12px;font:inherit;color:var(--primary-text-color,#222);background:var(--card-background-color,#fff);border:1px solid var(--divider-color,#999);border-radius:8px}
+   select:focus-visible{outline:2px solid var(--primary-color,#03a9f4);outline-offset:2px}
+   small{font-size:12px;font-weight:400;color:var(--secondary-text-color,inherit);line-height:1.5}
+   .note{font-size:13px;color:var(--secondary-text-color,inherit);padding:12px;border:1px solid var(--divider-color,#999);border-radius:8px;margin:0}
+   </style><div class="fields">
+   <label>Appearance<select name="theme"><option value="auto">Automatic — Home Assistant theme</option><option value="light">Light</option><option value="dark">Dark</option></select><small>Choose the colour scheme for this card.</small></label>
+   <label>Layout<select name="layout"><option value="auto">Automatic — responsive</option><option value="weekly">Weekly meal planner</option><option value="compact">Compact — tonight and tomorrow</option></select><small>Choose a weekly view or a compact display for smaller panels.</small></label>
+   <p class="note">Offline preview: sample meals only. No Whipp account connection is required.</p></div>`;
+  for(const field of this.shadowRoot.querySelectorAll("select")){
+   field.addEventListener("change",()=>this.updateField(field.name,field.value));
+  }
+ }
+ setConfig(config){
+  this._config={...config};
+  for(const field of this.shadowRoot.querySelectorAll("select")){
+   field.value=this._config[field.name]??"auto";
+  }
+ }
+ set hass(value){this._hass=value;}
+ updateField(key,value){
+  if(!this._config||!["theme","layout"].includes(key))return;
+  const allowed=key==="theme"?["auto","light","dark"]:["auto","weekly","compact"];
+  if(!allowed.includes(value)||value===(this._config[key]??"auto"))return;
+  this._config={...this._config,[key]:value};
+  this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:{...this._config}},bubbles:true,composed:true}));
+ }
+}
+if(!customElements.get("whipp-meal-card-editor"))customElements.define("whipp-meal-card-editor",WhippMealCardEditor);
+
 if(!customElements.get("whipp-meal-card"))customElements.define("whipp-meal-card",WhippMealCard);
 window.customCards=window.customCards||[];
 if(!window.customCards.some(c=>c.type==="whipp-meal-card"))window.customCards.push({type:"whipp-meal-card",name:"Whipp Meal Planner",description:"Offline sample meal planner"});

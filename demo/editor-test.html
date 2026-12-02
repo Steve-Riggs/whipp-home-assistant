@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Whipp editor smoke test</title><script src="../dist/whipp-meal-card.js"></script><pre id="result">Running...</pre><script>
+const result=document.querySelector("#result");
+try {
+ const Card=customElements.get("whipp-meal-card");
+ const editor=Card.getConfigElement();
+ document.body.append(editor);
+ const original={type:"custom:whipp-meal-card",layout:"weekly",visibility:[{condition:"screen",media_query:"(min-width: 0px)"}]};
+ const events=[];
+ editor.addEventListener("config-changed",e=>events.push(e));
+ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+ editor.setConfig(original);
+ const theme=editor.shadowRoot.querySelector('[name="theme"]');
+ const layout=editor.shadowRoot.querySelector('[name="layout"]');
+ assert(theme.value==="auto"&&layout.value==="weekly","Initial values");
+ assert(events.length===0,"No event on setConfig");
+ theme.value="dark";theme.dispatchEvent(new Event("change"));
+ assert(events.length===1&&events[0].detail.config.theme==="dark","Theme change");
+ assert(events[0].bubbles&&events[0].composed,"Event flags");
+ assert(events[0].detail.config.layout==="weekly"&&events[0].detail.config.visibility===original.visibility,"Preserve config");
+ assert(original.theme===undefined,"Original not mutated");
+ layout.value="compact";layout.dispatchEvent(new Event("change"));
+ assert(events.length===2&&events[1].detail.config.theme==="dark"&&events[1].detail.config.layout==="compact","Layout change");
+ const card=document.createElement("whipp-meal-card");document.body.append(card);card.setConfig(events[1].detail.config);
+ assert(card.shadowRoot.querySelector(".shell").classList.contains("dark")&&card.shadowRoot.querySelector(".shell").classList.contains("compact"),"Preview configuration");
+ result.textContent="PASS: editor smoke test";
+} catch(e){result.textContent="FAIL: "+e.message;throw e}
+</script></html>
