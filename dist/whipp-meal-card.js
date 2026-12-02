@@ -99,7 +99,7 @@ class WhippMealCard extends HTMLElement {
  .art{display:flex;position:relative;overflow:hidden;align-items:center;justify-content:center;width:100%;min-height:68px;border-radius:8px;background:linear-gradient(140deg,#d3b894,#779368);flex-shrink:0}
  .art-1,.art-5{background:linear-gradient(140deg,#e8c876,#b38354)}.art-2,.art-6{background:linear-gradient(140deg,#c7ba9c,#74694e)}.art-3{background:linear-gradient(140deg,#c47a62,#74483f)}.art-4{background:linear-gradient(140deg,#e8ae9a,#6a9c8c)}
  .food-icon{font-size:32px;line-height:1.3}.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
- .featured .featured-meal .art{min-height:140px}.featured .featured-meal .food-icon{font-size:56px}.list .art{display:none}
+ .featured .featured-meal .art{min-height:140px}.featured .featured-meal .food-icon{font-size:56px}.list .meal .art{display:none}
  .servings,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}.servings button{min-width:44px}.tools button{width:100%}
  .shell dialog.detail{background:var(--bg);color:var(--ink);border:var(--border-width,1px) solid var(--line);border-radius:var(--radius);width:min(760px,calc(100vw - 24px));max-width:calc(100vw - 24px);height:auto;max-height:calc(100dvh - 24px);margin:auto;padding:20px;overflow:auto}
  .shell dialog::backdrop{background:#0009}.shell dialog .art{min-height:130px}

@@ -66,6 +66,7 @@ try {
  assert(card.shadowRoot.querySelector(".shell").style.getPropertyValue("--bg")==="#17231d","Invalid color rejected");
  assert(card.shadowRoot.querySelector("[data-ingredient]").checked,"Checklist preserved on rerender");
  palette.value="original";palette.dispatchEvent(new Event("change"));assert(custom.hidden,"Colors hidden outside custom");
+ card.shadowRoot.querySelector('[data-action="close"]').click();
  card.setConfig({layout:"featured",recipe_view:"popup",show_shopping:true,image_mode:"illustration",corner_radius:8,show_borders:false,default_servings:4});
  card.shadowRoot.querySelector(".featured-meal").click();
  const dialog=card.shadowRoot.querySelector("dialog");

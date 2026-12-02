@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - VERSION
+      - dist/whipp-meal-card.js
+      - demo/**
+      - scripts/**
       - .github/workflows/release.yml
 permissions:
   contents: read
