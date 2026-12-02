@@ -1,0 +1,9 @@
+*.apk
+*.clixml
+*.tmp
+.env
+.env.*
+session*
+secrets*
+__pycache__/
+node_modules/
