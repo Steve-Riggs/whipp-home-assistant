@@ -16,9 +16,19 @@ These replacement SVGs illustrate the prototype layout; they are not original de
 
 Clone or download this repository and open `demo/index.html` locally in a browser. Select Auto, Light or Dark and desktop, tablet or NSPanel width. All meal data is synthetic.
 
-### Home Assistant manual preview
+### Home Assistant Marketplace (recommended)
 
-1. Copy `www/whipp-meal-card.js` to `/config/www/whipp-meal-card.js`.
+1. Open Settings > Marketplace > Add from link.
+2. Enter `https://github.com/Steve-Riggs/whipp-home-assistant` and select Dashboard if prompted.
+3. Open Whipp Meal Planner and install the `main` version.
+4. Reload your browser. Marketplace registers the module resource automatically.
+5. Add a manual dashboard card using the YAML below. If you previously registered the manual resource, remove that old resource to avoid duplicate loading.
+
+Versioned releases are planned; this preview is packaged from the default branch.
+
+### Home Assistant manual preview (alternative)
+
+1. Copy `dist/whipp-meal-card.js` to `/config/www/whipp-meal-card.js`.
 2. Add a dashboard resource with URL `/local/whipp-meal-card.js?v=0.1.0` and type JavaScript module.
 3. Add a manual dashboard card:
 
@@ -28,7 +38,7 @@ theme: auto
 layout: auto
 ```
 
-Themes: auto, light, dark. Layouts: auto, weekly, compact. Compact shows tonight/tomorrow within the selected week (at the end of a week use next week to see Monday). This is an experimental frontend; not yet validated on real Home Assistant or NSPanel hardware. No HACS packaging yet.
+Themes: auto, light, dark. Layouts: auto, weekly, compact. Compact shows tonight/tomorrow within the selected week (at the end of a week use next week to see Monday). This is an experimental frontend; not yet validated on real Home Assistant or NSPanel hardware. Marketplace packaging is included; installation on actual Home Assistant has not yet been verified.
 
 ## Current findings and blocker
 
