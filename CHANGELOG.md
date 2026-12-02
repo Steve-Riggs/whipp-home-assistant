@@ -1,3 +1,11 @@
+# v0.2.1 – Conditional settings and release workflow fix
+
+- Compact day count appears only for Compact layout. The saved preference is retained when switching layouts.
+- Automatic layout uses two upcoming meals on narrow screens.
+- Release validation runs on Ubuntu 24.04 LTS to support the pinned Chromium/Playwright dependencies.
+- Includes all v0.2.0 features (expanded visual editor, vertical list, Sunday/Monday carryover).
+- Offline sample data only.
+
 # v0.2.0 – Dashboard customisation
 
 - Expanded visual editor: title, header, navigation, cooking duration, today highlight, accent outline, transparent background and compact day count.

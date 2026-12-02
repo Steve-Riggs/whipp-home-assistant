@@ -1,4 +1,4 @@
-/* Whipp offline dashboard prototype v0.2.0. No network or household access. */
+/* Whipp offline dashboard prototype v0.2.1. No network or household access. */
 const recipes = [
  ["Roasted tomato pasta",25,["Pasta","Cherry tomatoes","Olive oil","Basil"],["Roast tomatoes until soft.","Cook pasta and toss with tomatoes and basil."]],
  ["Lemon chicken traybake",40,["Chicken","Potatoes","Lemon","Green beans"],["Arrange chicken and potatoes on a tray.","Roast until chicken is fully cooked; serve with beans."]],
@@ -45,7 +45,7 @@ class WhippMealCard extends HTMLElement {
   const fmt=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
   const recipeAt=i=>{const weekShift=Math.floor(i/7);return recipes[((i+this.offset+weekShift)%7+7)%7];};
   const compactStart=index<0?0:index;
-  const count=this.config.compact_days;
+  const count=this.config.layout==="compact"?this.config.compact_days:2;
   const compactIndexes=Array.from({length:count},(_,i)=>compactStart+i);
   const allIndexes=Array.from(new Set([...days.map((_,i)=>i),...compactIndexes]));
   const detail=this.selected===null?null:recipeAt(this.selected);
@@ -84,7 +84,7 @@ class WhippMealCardEditor extends HTMLElement {
   this.shadowRoot.innerHTML=`<style>
    :host{display:block;color:var(--primary-text-color,inherit);font-family:var(--primary-font-family,system-ui,sans-serif)}
    .fields{display:grid;gap:18px;padding:12px 0}
-   label{display:grid;gap:7px;font-size:14px;font-weight:500}
+   [hidden]{display:none!important} label{display:grid;gap:7px;font-size:14px;font-weight:500}
    select,input[type=text]{box-sizing:border-box;width:100%;min-height:48px;padding:10px 12px;font:inherit;color:var(--primary-text-color,#222);background:var(--card-background-color,#fff);border:1px solid var(--divider-color,#999);border-radius:8px}
    select:focus-visible,input:focus-visible{outline:2px solid var(--primary-color,#03a9f4);outline-offset:2px}
    small{font-size:12px;font-weight:400;color:var(--secondary-text-color,inherit);line-height:1.5}
@@ -93,7 +93,7 @@ class WhippMealCardEditor extends HTMLElement {
    <label>Appearance<select name="theme"><option value="auto">Automatic — Home Assistant theme</option><option value="light">Light</option><option value="dark">Dark</option></select><small>Choose the colour scheme for this card.</small></label>
    <label>Layout<select name="layout"><option value="auto">Automatic — responsive</option><option value="weekly">Weekly meal planner</option><option value="compact">Compact — upcoming meals</option><option value="list">List — vertical weekly planner</option></select><small>Choose a weekly view or a compact display for smaller panels.</small></label>
    <label>Card title<input type="text" name="title" maxlength="100"><small>Change the heading displayed on the card.</small></label>
-   <label>Compact days<select name="compact_days"><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="4">4 days</option></select><small>Applies to compact and narrow automatic layouts.</small></label>
+   <label data-compact-only hidden>Compact days<select name="compact_days"><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="4">4 days</option></select><small>Applies only to Compact layout. Automatic uses two upcoming days on narrow screens.</small></label>
    <label>Highlight accent<select name="accent"><option value="green">Green (default)</option><option value="blue">Blue outline</option><option value="amber">Amber outline</option><option value="rose">Rose outline</option></select></label>
    <label class="toggle"><input type="checkbox" name="show_header">Show header</label>
    <label class="toggle"><input type="checkbox" name="show_navigation">Show week navigation</label>
@@ -111,6 +111,11 @@ class WhippMealCardEditor extends HTMLElement {
    const v=normalized(this._config)[field.name];
    if(field.type==="checkbox")field.checked=v;else field.value=String(v);
   }
+  this.syncVisibility();
+ }
+ syncVisibility(){
+  const isCompact=normalized(this._config).layout==="compact";
+  for(const group of this.shadowRoot.querySelectorAll("[data-compact-only]"))group.hidden=!isCompact;
  }
  set hass(value){this._hass=value;}
  updateField(key,value){
@@ -118,6 +123,7 @@ class WhippMealCardEditor extends HTMLElement {
   if(choices[key]&&!choices[key].includes(value))return;
   if(typeof value!==typeof defaults[key]||value===normalized(this._config)[key])return;
   this._config={...this._config,[key]:value};
+  this.syncVisibility();
   this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:{...this._config}},bubbles:true,composed:true}));
  }
 }

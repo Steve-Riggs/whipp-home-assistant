@@ -13,6 +13,8 @@ try {
  const layout=editor.shadowRoot.querySelector('[name="layout"]');
  assert(theme.value==="auto"&&layout.value==="weekly","Initial values");
  assert(events.length===0,"No event on setConfig");
+ const compactGroup=editor.shadowRoot.querySelector("[data-compact-only]");
+ assert(compactGroup.hidden&&getComputedStyle(compactGroup).display==="none","Compact settings hidden in weekly");
  theme.value="dark";theme.dispatchEvent(new Event("change"));
  assert(events.length===1&&events[0].detail.config.theme==="dark","Theme change");
  assert(events[0].bubbles&&events[0].composed,"Event flags");
@@ -20,6 +22,7 @@ try {
  assert(original.theme===undefined,"Original not mutated");
  layout.value="compact";layout.dispatchEvent(new Event("change"));
  assert(events.length===2&&events[1].detail.config.theme==="dark"&&events[1].detail.config.layout==="compact","Layout change");
+ assert(!compactGroup.hidden&&getComputedStyle(compactGroup).display!=="none","Compact settings visible");
  const card=document.createElement("whipp-meal-card");document.body.append(card);card.setConfig(events[1].detail.config);
  assert(card.shadowRoot.querySelector(".shell").classList.contains("dark")&&card.shadowRoot.querySelector(".shell").classList.contains("compact"),"Preview configuration");
  const title=editor.shadowRoot.querySelector('[name="title"]');
@@ -30,6 +33,17 @@ try {
  assert(card.shadowRoot.querySelector("h2").textContent===title.value&&!card.shadowRoot.querySelector("img"),"Title safely rendered");
  assert(!card.shadowRoot.querySelector(".tag").textContent.includes("min"),"Duration hidden");
  assert(card.shadowRoot.querySelectorAll(".meal:not(.extra)").length===4,"Compact count");
+ for(const other of ["list","auto","weekly"]){
+  layout.value=other;layout.dispatchEvent(new Event("change"));
+  assert(compactGroup.hidden&&getComputedStyle(compactGroup).display==="none","Compact settings hidden in "+other);
+  assert(events.at(-1).detail.config.compact_days===4,"Compact preference preserved");
+ }
+ card.setConfig({...events.at(-1).detail.config,layout:"auto"});
+ assert(card.shadowRoot.querySelectorAll(".meal:not(.extra)").length===2,"Auto uses two upcoming meals");
+ layout.value="compact";layout.dispatchEvent(new Event("change"));
+ assert(!compactGroup.hidden&&count.value==="4","Compact preference restored");
+ editor.setConfig({...events.at(-1).detail.config,layout:"list"});
+ assert(compactGroup.hidden,"External config update hides compact settings");
  result.textContent="PASS: editor smoke test";
 } catch(e){result.textContent="FAIL: "+e.message;throw e}
 </script></html>
