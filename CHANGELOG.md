@@ -1,3 +1,9 @@
+# v0.3.1 – Colour settings organisation
+
+- Moved highlight accent and today's highlight toggle directly below the colour palette/custom colour controls, before Layout.
+- Preserves existing card configuration and colour behaviour.
+- Added an editor field-order regression test.
+
 # v0.3.0 – Colours, featured layout and recipe interaction
 
 - Five colour palettes including Home Assistant colours and seven custom colour pickers, visible only in Custom mode.

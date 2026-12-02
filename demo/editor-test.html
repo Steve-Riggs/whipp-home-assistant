@@ -48,6 +48,9 @@ try {
  assert(compactGroup.hidden,"External config update hides compact settings");
  const palette=editor.shadowRoot.querySelector('[name="palette"]');
  const custom=editor.shadowRoot.querySelector("[data-custom-only]");
+ const accent=editor.shadowRoot.querySelector('[name="accent"]').closest("label");
+ const highlight=editor.shadowRoot.querySelector('[name="highlight_today"]').closest("label");
+ assert(palette.closest("label").nextElementSibling===custom&&custom.nextElementSibling===highlight&&highlight.nextElementSibling===accent&&accent.nextElementSibling===layout.closest("label"),"Highlight controls grouped with palette before layout");
  assert(custom.hidden,"Custom colors initially hidden");
  palette.value="custom";palette.dispatchEvent(new Event("change"));
  assert(!custom.hidden,"Custom colors shown");

@@ -1,6 +1,6 @@
 # Whipp for Home Assistant
 
-Unofficial meal-planning dashboard project. **v0.3.0 offline frontend prototype; no live integration yet.** Not affiliated with Whipp.
+Unofficial meal-planning dashboard project. **v0.3.1 offline frontend prototype; no live integration yet.** Not affiliated with Whipp.
 
 ## Dashboard previews
 
@@ -48,6 +48,10 @@ Themes: auto, light, dark. Layouts: auto, weekly, compact, list, featured. Compa
 - Existing YAML configurations retain their previous defaults.
 - Changes are sent to Home Assistant's card preview and saved with the card configuration.
 - YAML remains available for advanced use.
+
+## New in v0.3.1
+
+- Highlight today's meal and highlight accent now sit alongside the colour palette and custom colour controls.
 
 ## New in v0.3.0
 

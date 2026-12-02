@@ -1,4 +1,4 @@
-/* Whipp offline dashboard prototype v0.3.0. No network or household access. */
+/* Whipp offline dashboard prototype v0.3.1. No network or household access. */
 const recipes = [
  ["Roasted tomato pasta",25,["Pasta","Cherry tomatoes","Olive oil","Basil"],["Roast tomatoes until soft.","Cook pasta and toss with tomatoes and basil."]],
  ["Lemon chicken traybake",40,["Chicken","Potatoes","Lemon","Green beans"],["Arrange chicken and potatoes on a tray.","Roast until chicken is fully cooked; serve with beans."]],
@@ -113,18 +113,18 @@ class WhippMealCardEditor extends HTMLElement {
    <label>Appearance<select name="theme"><option value="auto">Automatic — Home Assistant theme</option><option value="light">Light</option><option value="dark">Dark</option></select><small>Choose the colour scheme for this card.</small></label>
    <label>Colour palette<select name="palette"><option value="original">Original green</option><option value="home_assistant">Home Assistant theme colours</option><option value="slate">Slate blue</option><option value="warm">Warm neutral</option><option value="custom">Custom colours</option></select><small>Choose a full colour scheme, or customise every colour.</small></label>
    <div data-custom-only hidden class="colour-grid"><label class="colour">Card background<input type="color" name="background_color"></label><label class="colour">Meal tiles / controls<input type="color" name="tile_color"></label><label class="colour">Main text<input type="color" name="text_color"></label><label class="colour">Secondary text<input type="color" name="secondary_color"></label><label class="colour">Borders<input type="color" name="border_color"></label><label class="colour">Highlighted meal background<input type="color" name="highlight_color"></label><label class="colour">Highlighted meal text<input type="color" name="highlight_text_color"></label><small>Custom colours override light/dark palettes. Choose readable contrasting colours.</small></div>
+   <label class="toggle"><input type="checkbox" name="highlight_today">Highlight today's meal</label>
+   <label>Highlight accent<select name="accent"><option value="green">Green (default)</option><option value="blue">Blue outline</option><option value="amber">Amber outline</option><option value="rose">Rose outline</option></select></label>
    <label>Layout<select name="layout"><option value="auto">Automatic — responsive</option><option value="weekly">Weekly meal planner</option><option value="compact">Compact — upcoming meals</option><option value="list">List — vertical weekly planner</option><option value="featured">Featured meal and week</option></select><small>Choose a weekly view or a compact display for smaller panels.</small></label>
    <label data-compact-only hidden>Compact days<select name="compact_days"><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="4">4 days</option></select><small>Applies only to Compact layout. Automatic uses two upcoming days on narrow screens.</small></label>
    <label>Card title<input type="text" name="title" maxlength="100"><small>Change the heading displayed on the card.</small></label>
    <label>Text size<select name="font_size"><option value="small">Small</option><option value="normal">Normal</option><option value="large">Large</option></select></label>
    <label>Spacing<select name="density"><option value="tight">Tight</option><option value="normal">Normal</option><option value="relaxed">Relaxed</option></select></label>
-   <label>Highlight accent<select name="accent"><option value="green">Green (default)</option><option value="blue">Blue outline</option><option value="amber">Amber outline</option><option value="rose">Rose outline</option></select></label>
    <label class="toggle"><input type="checkbox" name="show_header">Show header</label>
    <label class="toggle"><input type="checkbox" name="show_navigation">Show week navigation</label>
    <label class="toggle"><input type="checkbox" name="show_dates">Show dates</label>
    <label class="toggle"><input type="checkbox" name="ingredient_checklist">Interactive ingredients checklist</label>
    <label class="toggle"><input type="checkbox" name="show_duration">Show cooking duration</label>
-   <label class="toggle"><input type="checkbox" name="highlight_today">Highlight today's meal</label>
    <label class="toggle"><input type="checkbox" name="transparent">Transparent card background</label>
    <p class="note">Offline preview: sample meals only. No Whipp account connection is required.</p></div>`;
   for(const field of this.shadowRoot.querySelectorAll("select,input")){
