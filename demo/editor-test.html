@@ -22,6 +22,14 @@ try {
  assert(events.length===2&&events[1].detail.config.theme==="dark"&&events[1].detail.config.layout==="compact","Layout change");
  const card=document.createElement("whipp-meal-card");document.body.append(card);card.setConfig(events[1].detail.config);
  assert(card.shadowRoot.querySelector(".shell").classList.contains("dark")&&card.shadowRoot.querySelector(".shell").classList.contains("compact"),"Preview configuration");
+ const title=editor.shadowRoot.querySelector('[name="title"]');
+ title.value='<img src=x onerror=alert(1)>';title.dispatchEvent(new Event("change"));
+ const toggle=editor.shadowRoot.querySelector('[name="show_duration"]');toggle.checked=false;toggle.dispatchEvent(new Event("change"));
+ const count=editor.shadowRoot.querySelector('[name="compact_days"]');count.value="4";count.dispatchEvent(new Event("change"));
+ card.setConfig(events.at(-1).detail.config);
+ assert(card.shadowRoot.querySelector("h2").textContent===title.value&&!card.shadowRoot.querySelector("img"),"Title safely rendered");
+ assert(!card.shadowRoot.querySelector(".tag").textContent.includes("min"),"Duration hidden");
+ assert(card.shadowRoot.querySelectorAll(".meal:not(.extra)").length===4,"Compact count");
  result.textContent="PASS: editor smoke test";
 } catch(e){result.textContent="FAIL: "+e.message;throw e}
 </script></html>

@@ -1,6 +1,6 @@
 # Whipp for Home Assistant
 
-Unofficial meal-planning dashboard project. **v0.1.1 offline frontend prototype; no live integration yet.** Not affiliated with Whipp.
+Unofficial meal-planning dashboard project. **v0.2.0 offline frontend prototype; no live integration yet.** Not affiliated with Whipp.
 
 ## Dashboard previews
 
@@ -20,11 +20,11 @@ Clone or download this repository and open `demo/index.html` locally in a browse
 
 1. Open Settings > Marketplace > Add from link.
 2. Enter `https://github.com/Steve-Riggs/whipp-home-assistant` and select Dashboard if prompted.
-3. Open Whipp Meal Planner and install the `main` version.
+3. Open Whipp Meal Planner and install the latest available version.
 4. Reload your browser. Marketplace registers the module resource automatically.
 5. Add **Whipp Meal Planner** from the dashboard card picker. Use the visual editor to choose Appearance and Layout, or use the YAML below. If you previously registered the manual resource, remove that old resource to avoid duplicate loading.
 
-Versioned releases are planned; this preview is packaged from the default branch.
+Versioned releases use GitHub release tags when published; the default branch remains available for development.
 
 ### Home Assistant manual preview (alternative)
 
@@ -38,12 +38,14 @@ theme: auto
 layout: auto
 ```
 
-Themes: auto, light, dark. Layouts: auto, weekly, compact. Compact shows tonight/tomorrow within the selected week (at the end of a week use next week to see Monday). This is an experimental frontend; not yet validated on real Home Assistant or NSPanel hardware. Marketplace installation and initial card rendering have been confirmed by the project owner. The v0.1.1 visual editor still needs testing in Home Assistant.
+Themes: auto, light, dark. Layouts: auto, weekly, compact, list. Compact displays 1–4 upcoming days including across the Sunday/Monday boundary. This is an experimental frontend; not yet validated on real Home Assistant or NSPanel hardware. Marketplace installation and initial card rendering have been confirmed by the project owner. The initial visual editor has been confirmed by the project owner; the expanded editor needs testing.
 
-## Visual editor (v0.1.1)
+## Visual editor (v0.2.0)
 
 - Appearance: automatic, light or dark.
-- Layout: automatic, weekly or compact.
+- Layout: automatic, weekly, compact or vertical list.
+- Custom heading, header and navigation visibility, cooking duration, today's highlight and accent, transparent background and 1–4 compact days.
+- Existing YAML configurations retain their previous defaults.
 - Changes are sent to Home Assistant's card preview and saved with the card configuration.
 - YAML remains available for advanced use.
 
