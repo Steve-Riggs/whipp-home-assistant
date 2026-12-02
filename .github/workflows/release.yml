@@ -1,0 +1,50 @@
+name: Publish Whipp release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - VERSION
+      - .github/workflows/release.yml
+permissions:
+  contents: read
+concurrency:
+  group: whipp-release
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate version and JavaScript
+        run: |
+          node --check dist/whipp-meal-card.js
+          grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' VERSION
+          grep -F "prototype v$(cat VERSION)" dist/whipp-meal-card.js
+          node -e 'const m=require("./hacs.json");if(m.filename!=="whipp-meal-card.js")process.exit(1)'
+      - name: Install Chromium test dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Run browser smoke test
+        run: node scripts/browser-test.cjs
+  release:
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish numbered release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(cat VERSION)"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; increment VERSION to publish another."
+          else
+            gh release create "$tag" dist/whipp-meal-card.js --target "$GITHUB_SHA" --title "$tag" --notes-file CHANGELOG.md
+          fi
