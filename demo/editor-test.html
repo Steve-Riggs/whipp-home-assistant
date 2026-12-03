@@ -106,6 +106,29 @@ try {
  card.shadowRoot.querySelector(".meal").click();
  assert(!card.shadowRoot.querySelector(".planner").hidden&&!card.shadowRoot.querySelector(".takeover")&&card.shadowRoot.querySelector(".detail"),"Explicit inline mode preserved");
  card.shadowRoot.querySelector('[data-action="close"]').click();
+ card.setConfig({layout:"compact",compact_recipe_tabs:true});
+ card.shadowRoot.querySelector(".meal:not(.extra)").click();
+ assert(card.shadowRoot.querySelector(".takeover.tabs"),"Compact recipe tabs");
+ card.shadowRoot.querySelector('[data-action="tab-instructions"]').click();
+ assert(card.shadowRoot.querySelector(".recipe-body").dataset.tab==="instructions","Instructions tab");
+ card.shadowRoot.querySelector('[data-action="cook-start"]').click();
+ assert(card.shadowRoot.querySelector(".cook-panel")&&card.shadowRoot.querySelector(".cook-progress").value===1,"Cooking mode starts");
+ assert(card.shadowRoot.querySelector('[data-action="cook-prev"]').disabled,"First step bounded");
+ card.shadowRoot.querySelector('[data-action="cook-next"]').click();
+ assert(card.shadowRoot.querySelector(".cook-progress").value===2,"Advance cooking step");
+ card.shadowRoot.querySelector('[data-action="cook-prev"]').click();
+ assert(card.shadowRoot.querySelector(".cook-progress").value===1,"Previous cooking step");
+ card.shadowRoot.querySelector('[data-action="cook-exit"]').click();
+ assert(!card.shadowRoot.querySelector(".cook-panel")&&card.shadowRoot.querySelector(".recipe-body").dataset.tab==="instructions","Return to recipe");
+ card.shadowRoot.querySelector('[data-action="close"]').click();
+ card.setConfig({show_shopping:true,todo_entity:"todo.test"});
+ card.shadowRoot.querySelector('[data-action="shopping"]').click();
+ if(!card.shadowRoot.querySelector(".shopping"))card.shadowRoot.querySelector('[data-action="shopping"]').click();
+ assert(card.shadowRoot.querySelector('[data-action="export-shopping"]').disabled,"Export disabled without HA");
+ editor.setConfig({show_shopping:false,recipe_view:"inline"});
+ assert(editor.shadowRoot.querySelector("[data-shopping-only]").hidden&&editor.shadowRoot.querySelector("[data-card-recipe-only]").hidden,"Conditional fields hidden");
+ editor.setConfig({show_shopping:true,recipe_view:"card"});
+ assert(!editor.shadowRoot.querySelector("[data-shopping-only]").hidden&&!editor.shadowRoot.querySelector("[data-card-recipe-only]").hidden,"Conditional fields visible");
  result.textContent="PASS: editor smoke test";
 } catch(e){result.textContent="FAIL: "+e.message;throw e}
 </script></html>

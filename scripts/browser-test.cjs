@@ -25,6 +25,16 @@ const path = require("node:path");
   if(await tiles.count()!==2)throw Error("Back did not restore compact meals");
   await p.locator("#layout").selectOption("weekly");
   if(await card.locator(".meal:visible").count()!==7)throw Error("Weekly count incorrect");
-  console.log("PASS: editor and compact Sunday carryover");
+  await card.evaluate(el=>{el.setConfig({layout:"compact",show_shopping:true,todo_entity:"todo.test"});el.hass={themes:{darkMode:false},states:{"todo.test":{state:"0"}},callWS:async msg=>{window.calls??=[];window.calls.push(msg);if(msg.service==="get_items")return {response:{"todo.test":{items:[{summary:"180 g Pasta"}]}}};return {};}}});
+  await card.locator('[data-action="shopping"]').click();
+  const selected=card.locator("[data-shopping]").first();
+  await selected.check();
+  const excluded=await selected.locator("..").textContent();
+  p.once("dialog",d=>d.accept());
+  await card.locator('[data-action="export-shopping"]').click();
+  await card.getByRole("status").filter({hasText:"Added"}).waitFor();
+  const calls=await p.evaluate(()=>window.calls);
+  if(calls[0].service!=="get_items"||calls.some(c=>c.target.entity_id!=="todo.test")||calls.slice(1).some(c=>c.service!=="add_item"||c.service_data.item==="180 g Pasta"||c.service_data.item===excluded))throw Error("Export filtering or target incorrect");
+  console.log("PASS: editor, compact Sunday carryover and mock HA export");
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

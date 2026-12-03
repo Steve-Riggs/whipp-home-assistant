@@ -1,3 +1,11 @@
+# v0.5.0 – Cooking mode and shopping-list export
+
+- Guided cooking steps with large text, progress, previous/next and finish/back controls.
+- Optional small-screen recipe tabs and tighter mobile spacing.
+- Optional, confirmed export of unchecked demo shopping items to a selected Home Assistant to-do list. Skips exact matching open entries and reports partial failures. No deletions or automatic sync.
+- Conditional editor controls and regression tests, including mock HA export.
+- No Whipp connectivity or bundled photographs.
+
 # v0.4.1 – In-card recipe navigation
 
 - Default recipe display now replaces the meal planner within the card, rather than appending below it.

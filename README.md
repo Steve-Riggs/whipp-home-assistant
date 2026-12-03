@@ -1,6 +1,6 @@
 # Whipp for Home Assistant
 
-Unofficial meal-planning dashboard project. **v0.4.1 offline frontend prototype; no live integration yet.** Not affiliated with Whipp.
+Unofficial meal-planning dashboard project. **v0.5.0 offline frontend prototype; no live integration yet.** Not affiliated with Whipp.
 
 ## Dashboard previews
 
@@ -60,6 +60,13 @@ Themes: auto, light, dark. Layouts: auto, weekly, compact, list, featured. Compa
 - Featured layout, font sizes, spacing and dates toggle.
 - Interactive ingredient checklist in recipe details (temporary per open recipe; not a shopping list).
 - No remote photographs or live data yet.
+
+## New in v0.5.0
+
+- Step-by-step cooking mode with large text, previous/next, progress and return to recipe. No timers or device wake locks.
+- Optional Ingredients / Instructions tabs for in-card recipes below 490px card width. Existing layout remains the default.
+- Optional Home Assistant to-do export: enable weekly shopping list, enter a `todo.*` entity (suggestions from HA), open the shopping list and confirm export. Only unchecked synthetic ingredients are added. Exact matching open items are skipped; nothing is deleted. Partial failures stop the export; check the destination before retrying. No automatic or two-way sync. Use a dedicated test list while demo data is active.
+- Mocked browser tests only for HA writes; real HA validation still needed.
 
 ## New in v0.4.1
 
