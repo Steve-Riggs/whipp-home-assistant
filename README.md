@@ -1,6 +1,6 @@
 # Whipp for Home Assistant
 
-Unofficial meal-planning dashboard project. **v0.4.0 offline frontend prototype; no live integration yet.** Not affiliated with Whipp.
+Unofficial meal-planning dashboard project. **v0.4.1 offline frontend prototype; no live integration yet.** Not affiliated with Whipp.
 
 ## Dashboard previews
 
@@ -61,13 +61,17 @@ Themes: auto, light, dark. Layouts: auto, weekly, compact, list, featured. Compa
 - Interactive ingredient checklist in recipe details (temporary per open recipe; not a shopping list).
 - No remote photographs or live data yet.
 
+## New in v0.4.1
+
+Recipe display defaults to **Replace meal planner (in-card)** when no explicit mode is set. Select a meal to replace the planner with its recipe; Back to meals returns to the same week and restores focus. The card can expand to fit the recipe. Inline and popup modes remain available; existing explicit choices are respected.
+
 ## New in v0.4.0
 
 - Optional inline or modal recipe view (full-screen on mobile), serving adjustment from 1–8 with illustrative ingredient quantities.
 - Optional weekly shopping checklist aggregates identical ingredients and units across seven demo meals at default servings. It is local to the card session, not synced or saved to HA To-do.
 - Optional food-icon illustrations, or local JPG photographs. For local photos place files in `/config/www/whipp-recipes/`: `tomato-pasta.jpg`, `lemon-chicken.jpg`, `mushroom-risotto.jpg`, `bean-chilli.jpg`, `salmon.jpg`, `flatbreads.jpg`, `vegetable-roast.jpg`. Missing photos fall back to icons. No photos are bundled and no third-party image services are called.
 - Corner radius and border visibility controls.
-- Shopping, imagery and modal view are opt-in; existing cards retain their basic appearance.
+- Shopping, imagery and modal view are opt-in.
 
 ## Current findings and blocker
 

@@ -85,6 +85,27 @@ try {
  assert(!card.shadowRoot.querySelector("[data-shopping]").checked,"Shopping checklist reset");
  assert(card.shadowRoot.querySelector(".shell").style.getPropertyValue("--radius")==="8px","Radius config");
  assert(card.shadowRoot.querySelector(".art"),"Illustrative artwork");
+ card.setConfig({layout:"weekly",show_shopping:true});
+ const planner=card.shadowRoot.querySelector(".planner");
+ assert(!planner.hidden,"Planner initially visible");
+ card.shadowRoot.querySelector('[data-action="next"]').click();
+ const weekBefore=card.shadowRoot.querySelector('[data-action="reset"]').textContent;
+ const meal=card.shadowRoot.querySelector(".meal");
+ const mealIndex=meal.dataset.meal;
+ meal.click();
+ assert(card.shadowRoot.querySelector(".planner").hidden,"Default recipe replaces planner");
+ assert(card.shadowRoot.querySelector(".takeover .recipe-back"),"Back button available");
+ assert(!card.shadowRoot.querySelector("dialog"),"Takeover is in-card");
+ card.shadowRoot.querySelector('[data-action="servings-plus"]').click();
+ assert(card.shadowRoot.querySelector(".planner").hidden&&card.shadowRoot.querySelector(".takeover").textContent.includes("3 servings"),"Serving change preserves takeover");
+ card.shadowRoot.querySelector('[data-action="close"]').click();
+ assert(!card.shadowRoot.querySelector(".planner").hidden&&!card.shadowRoot.querySelector(".detail"),"Back restores meal planner");
+ assert(card.shadowRoot.querySelector('[data-action="reset"]').textContent===weekBefore,"Selected week preserved");
+ assert(card.shadowRoot.activeElement?.dataset.meal===mealIndex,"Meal focus restored");
+ card.setConfig({layout:"weekly",recipe_view:"inline"});
+ card.shadowRoot.querySelector(".meal").click();
+ assert(!card.shadowRoot.querySelector(".planner").hidden&&!card.shadowRoot.querySelector(".takeover")&&card.shadowRoot.querySelector(".detail"),"Explicit inline mode preserved");
+ card.shadowRoot.querySelector('[data-action="close"]').click();
  result.textContent="PASS: editor smoke test";
 } catch(e){result.textContent="FAIL: "+e.message;throw e}
 </script></html>

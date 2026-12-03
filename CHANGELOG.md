@@ -1,3 +1,10 @@
+# v0.4.1 – In-card recipe navigation
+
+- Default recipe display now replaces the meal planner within the card, rather than appending below it.
+- Back to meals restores the selected week and focus. Recipe content uses two columns on wide cards and one on small cards.
+- Servings and checklist remain usable without leaving the recipe view. Inline and popup remain selectable, with explicit settings preserved.
+- Browser regression tests cover compact takeover, back navigation, focus and explicit inline mode.
+
 # v0.4.0 – Recipe tools and appearance
 
 - Recipe popup/full-screen mobile option, scalable illustrative ingredient quantities, default servings and interactive checklist.

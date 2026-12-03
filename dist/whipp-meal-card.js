@@ -1,4 +1,4 @@
-/* Whipp offline dashboard prototype v0.4.0. No network or household access. */
+/* Whipp offline dashboard prototype v0.4.1. No network or household access. */
 const recipes = [
  ["Roasted tomato pasta",25,["Pasta","Cherry tomatoes","Olive oil","Basil"],["Roast tomatoes until soft.","Cook pasta and toss with tomatoes and basil."]],
  ["Lemon chicken traybake",40,["Chicken","Potatoes","Lemon","Green beans"],["Arrange chicken and potatoes on a tray.","Roast until chicken is fully cooked; serve with beans."]],
@@ -26,8 +26,8 @@ function monday(date = new Date()) {
 }
 function dateAt(start,i) { const d=new Date(start); d.setDate(d.getDate()+i); return d; }
 function dateKey(d) { return [d.getFullYear(),d.getMonth()+1,d.getDate()].join("-"); }
-const defaults={theme:"auto",layout:"auto",title:"What's cooking?",show_header:true,show_navigation:true,show_duration:true,highlight_today:true,compact_days:2,accent:"green",transparent:false,palette:"original",background_color:"#17231d",tile_color:"#233128",text_color:"#eef2e9",secondary_color:"#b4c3b5",border_color:"#38483d",highlight_color:"#38563b",highlight_text_color:"#eef2e9",density:"normal",font_size:"normal",show_dates:true,ingredient_checklist:true,recipe_view:"inline",default_servings:2,show_shopping:false,image_mode:"none",corner_radius:20,show_borders:true};
-const choices={theme:["auto","light","dark"],layout:["auto","weekly","compact","list","featured"],palette:["original","home_assistant","slate","warm","custom"],density:["tight","normal","relaxed"],font_size:["small","normal","large"],accent:["green","blue","amber","rose"],compact_days:[1,2,3,4],recipe_view:["inline","popup"],default_servings:[1,2,3,4,5,6,7,8],image_mode:["none","illustration","local"],corner_radius:[0,8,12,16,20,24,32]};
+const defaults={theme:"auto",layout:"auto",title:"What's cooking?",show_header:true,show_navigation:true,show_duration:true,highlight_today:true,compact_days:2,accent:"green",transparent:false,palette:"original",background_color:"#17231d",tile_color:"#233128",text_color:"#eef2e9",secondary_color:"#b4c3b5",border_color:"#38483d",highlight_color:"#38563b",highlight_text_color:"#eef2e9",density:"normal",font_size:"normal",show_dates:true,ingredient_checklist:true,recipe_view:"card",default_servings:2,show_shopping:false,image_mode:"none",corner_radius:20,show_borders:true};
+const choices={theme:["auto","light","dark"],layout:["auto","weekly","compact","list","featured"],palette:["original","home_assistant","slate","warm","custom"],density:["tight","normal","relaxed"],font_size:["small","normal","large"],accent:["green","blue","amber","rose"],compact_days:[1,2,3,4],recipe_view:["card","inline","popup"],default_servings:[1,2,3,4,5,6,7,8],image_mode:["none","illustration","local"],corner_radius:[0,8,12,16,20,24,32]};
 const colorVars={background_color:"--bg",tile_color:"--tile",text_color:"--ink",secondary_color:"--muted",border_color:"--line",highlight_color:"--accent",highlight_text_color:"--highlight-ink"};
 const validColor=value=>typeof value==="string"&&/^#[0-9a-fA-F]{6}$/.test(value);
 const escapeText=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -50,7 +50,7 @@ class WhippMealCard extends HTMLElement {
  connectedCallback(){ this.render(); }
  getCardSize(){return 5;}
  static getConfigElement(){return document.createElement("whipp-meal-card-editor");}
- static getStubConfig(){return {theme:"auto",layout:"auto"};}
+ static getStubConfig(){return {theme:"auto",layout:"auto",recipe_view:"card"};}
  render(){
   if(!this.shadowRoot)return;
   const focused=this.shadowRoot.activeElement?.dataset?.focus;
@@ -66,6 +66,7 @@ class WhippMealCard extends HTMLElement {
   const detail=this.selected===null?null:recipeAt(this.selected);
   const featuredIndex=index<0?0:index;
   const config=this.config;
+  const takeover=Boolean(detail)&&config.recipe_view==="card";
   const amount=(n,unit,servings)=>Number((n*servings/2).toFixed(2))+(unit==="whole"?"":" "+unit);
   const ingredientText=(recipe,j,servings)=>amount(...quantities[recipe][j],servings)+" "+recipes[recipe][2][j];
   const grocery=new Map();
@@ -105,6 +106,18 @@ class WhippMealCard extends HTMLElement {
  .shell dialog::backdrop{background:#0009}.shell dialog .art{min-height:130px}
  @media(max-width:600px){.shell dialog.detail{width:100%;max-width:100%;height:100%;max-height:100%;border-radius:0;margin:0;padding:14px}}
  .shopping .ingredient{min-height:44px}
+ .shell [hidden]{display:none!important}
+ .shell .detail.takeover{margin:0;padding:0;border:0;border-radius:0;background:transparent;max-height:none;overflow:visible}
+ .shell .takeover .recipe-top{display:grid;gap:10px;justify-items:start;margin-bottom:14px}
+ .shell .takeover .recipe-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 14px}
+ .shell .takeover .recipe-title{font-size:var(--heading-size);line-height:1.25;margin:0;overflow-wrap:anywhere}
+ .shell .takeover .recipe-body{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+ .shell .takeover .recipe-body>div{min-width:0}
+ .shell .takeover .art{min-height:120px;margin-bottom:12px}
+ .shell .takeover .ingredient{min-height:44px}
+ .shell .takeover ol{line-height:1.6}
+ @container(min-width:700px){.shell .takeover .recipe-body{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px}.shell .takeover .art{min-height:160px}}
+
  h2,h3,p{margin:0} header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap} .eyebrow,.meta{font-size:12px;color:var(--muted)} h2{font-size:25px}
  nav{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:16px 0} button{font:inherit;color:inherit;background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:9px;cursor:pointer;min-height:44px} button:focus-visible{outline:3px solid #86a95a;outline-offset:2px}
  .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px} .meal{text-align:left;display:flex;flex-direction:column;gap:8px;min-height:145px;overflow-wrap:anywhere} .today{background:var(--accent)} .name{font-weight:650} .day{font-size:12px;color:var(--muted)} .tag{font-size:11px;color:var(--muted)} .detail{background:var(--tile);border:1px solid var(--line);border-radius:14px;padding:15px;margin-top:12px} .detail ul,.detail ol{padding-left:22px;margin:8px 0} .detail h3{margin:10px 0} .footer{margin-top:12px;font-size:12px;color:var(--muted)}
@@ -112,15 +125,17 @@ class WhippMealCard extends HTMLElement {
  @container(max-width:650px){.weekly .week,.adaptive .week{grid-template-columns:repeat(2,minmax(0,1fr))}.meal{min-height:96px}}
  @container(max-width:490px){.adaptive .extra{display:none}.adaptive .carry:not(.extra){display:flex}.adaptive.one .week{grid-template-columns:1fr}.adaptive .meal{min-height:100px}.shell{padding:12px}.detail{max-height:230px;overflow:auto}}
  </style><section class="shell ${theme} ${this.config.layout==="auto"?"adaptive":this.config.layout} ${this.config.accent} ${this.config.transparent?"transparent":""} ${count===1?"one":""} ${this.config.palette} ${this.config.density} ${this.config.font_size}" style="${customStyle}">
+ <div class="planner" ${takeover?"hidden":""}>
  ${this.config.show_header?`<header><div><p class="eyebrow">WHIPP · MEAL PLANNER</p><h2>${escapeText(this.config.title)}</h2></div><span class="meta">Offline demo</span></header>`:""}
  ${this.config.show_navigation?`<nav aria-label="Week navigation"><button data-action="prev" data-focus="prev" aria-label="Previous week">‹</button><button data-action="reset" data-focus="reset">${fmt(start)} – ${fmt(dateAt(start,6))}</button><button data-action="next" data-focus="next" aria-label="Next week">›</button></nav>`:""}
  ${config.show_shopping?`<div class="tools"><button data-action="shopping" data-focus="shopping" aria-expanded="${this.shopping}">Weekly shopping list</button></div>`:""}
  <div class="week">${allIndexes.map(i=>{const r=recipeAt(i),d=dateAt(start,i);const isToday=dateKey(d)===today;const isTomorrow=dateKey(d)===dateKey(dateAt(new Date(),1));return `<button class="meal ${isToday&&this.config.highlight_today?"today":""} ${compactIndexes.includes(i)?"":"extra"} ${i>=7?"carry":""} ${i===featuredIndex?"featured-meal":""}" data-meal="${i}" data-focus="meal${i}" aria-expanded="${this.selected===i}"><span class="day">${isToday?"TONIGHT":isTomorrow?"TOMORROW":days[i%7]}${this.config.show_dates?" · "+fmt(d):""}</span>${artwork(i)}<span class="name">${r[0]}</span><span class="tag">${this.config.show_duration?r[1]+" min · ":""}View recipe</span></button>`;}).join("")}</div>
+ </div>
  ${detail?(()=>{
  const popup=config.recipe_view==="popup",tag=popup?"dialog":"section",k=recipeIndex(this.selected);
- return `<${tag} class="detail" aria-label="Recipe details"><header><h3>${detail[0]}</h3><button data-action="close" data-focus="close" aria-label="Close recipe">×</button></header>${artwork(this.selected)}<p class="meta">${config.show_duration?detail[1]+" minutes · ":""}Illustrative recipe</p><div class="servings"><button data-action="servings-minus" data-focus="servings-minus" aria-label="Decrease servings" ${this.servings<=1?"disabled":""}>−</button><strong aria-live="polite">${this.servings} serving${this.servings===1?"":"s"}</strong><button data-action="servings-plus" data-focus="servings-plus" aria-label="Increase servings" ${this.servings>=8?"disabled":""}>+</button></div><h3>Ingredients</h3><ul class="${config.ingredient_checklist?"ingredients":""}">${detail[2].map((x,j)=>config.ingredient_checklist?`<li><label class="ingredient"><input type="checkbox" data-ingredient="${j}" ${this.checked.has(j)?"checked":""}><span>${ingredientText(k,j,this.servings)}</span></label></li>`:"<li>"+ingredientText(k,j,this.servings)+"</li>").join("")}</ul><h3>Instructions</h3><ol>${detail[3].map(x=>"<li>"+x+"</li>").join("")}</ol></${tag}>`;
+ return `<${tag} class="detail ${takeover?"takeover":""}" aria-label="Recipe details">${takeover?`<header class="recipe-top"><button class="recipe-back" data-action="close" data-focus="close" aria-label="Back to meal planner">← Back to meals</button><p class="eyebrow">${days[this.selected%7]} · ${fmt(dateAt(start,this.selected))}</p><h2 class="recipe-title">${detail[0]}</h2></header>`:`<header><h3>${detail[0]}</h3><button data-action="close" data-focus="close" aria-label="Close recipe">×</button></header>`}${artwork(this.selected)}<p class="meta">${config.show_duration?detail[1]+" minutes · ":""}Illustrative recipe</p><div class="servings"><button data-action="servings-minus" data-focus="servings-minus" aria-label="Decrease servings" ${this.servings<=1?"disabled":""}>−</button><strong aria-live="polite">${this.servings} serving${this.servings===1?"":"s"}</strong><button data-action="servings-plus" data-focus="servings-plus" aria-label="Increase servings" ${this.servings>=8?"disabled":""}>+</button></div><div class="recipe-body"><div><h3>Ingredients</h3><ul class="${config.ingredient_checklist?"ingredients":""}">${detail[2].map((x,j)=>config.ingredient_checklist?`<li><label class="ingredient"><input type="checkbox" data-ingredient="${j}" ${this.checked.has(j)?"checked":""}><span>${ingredientText(k,j,this.servings)}</span></label></li>`:"<li>"+ingredientText(k,j,this.servings)+"</li>").join("")}</ul></div><div><h3>Instructions</h3><ol>${detail[3].map(x=>"<li>"+x+"</li>").join("")}</ol></div></div></${tag}>`;
  })():""}
- ${config.show_shopping?shoppingHtml:""}
+ ${config.show_shopping&&!takeover?shoppingHtml:""}
  <p class="footer">Sample meals only · Not connected to Whipp</p></section>`;
   for(const img of this.shadowRoot.querySelectorAll("[data-food-photo]")){img.addEventListener("error",()=>img.remove());if(img.complete&&!img.naturalWidth)img.remove();}
   const dialog=this.shadowRoot.querySelector("dialog.detail");
@@ -138,7 +153,7 @@ class WhippMealCard extends HTMLElement {
    if(a)this.selected=null;else this.selected=previous===Number(b.dataset.meal)?null:Number(b.dataset.meal);
    this.render();
    if(a==="close")this.shadowRoot.querySelector('[data-meal="'+previous+'"]')?.focus();
-   else if(this.selected!==null&&config.recipe_view==="popup")this.shadowRoot.querySelector('[data-action="close"]')?.focus();
+   else if(this.selected!==null&&(config.recipe_view==="popup"||config.recipe_view==="card"))this.shadowRoot.querySelector('[data-action="close"]')?.focus();
   }));
   if(focused)this.shadowRoot.querySelector('[data-focus="'+focused+'"]')?.focus();
  }
@@ -166,7 +181,7 @@ class WhippMealCardEditor extends HTMLElement {
    <label>Layout<select name="layout"><option value="auto">Automatic — responsive</option><option value="weekly">Weekly meal planner</option><option value="compact">Compact — upcoming meals</option><option value="list">List — vertical weekly planner</option><option value="featured">Featured meal and week</option></select><small>Choose a weekly view or a compact display for smaller panels.</small></label>
    <label data-compact-only hidden>Compact days<select name="compact_days"><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="4">4 days</option></select><small>Applies only to Compact layout. Automatic uses two upcoming days on narrow screens.</small></label>
    <label>Card title<input type="text" name="title" maxlength="100"><small>Change the heading displayed on the card.</small></label>
-   <label>Recipe display<select name="recipe_view"><option value="inline">Inline recipe details</option><option value="popup">Full-screen on mobile / popup on desktop</option></select></label>
+   <label>Recipe display<select name="recipe_view"><option value="card">Replace meal planner (in-card)</option><option value="inline">Inline recipe details</option><option value="popup">Full-screen on mobile / popup on desktop</option></select><small>Replace opens the recipe in the same card, with a Back to meals button.</small></label>
    <label>Recipe imagery<select name="image_mode"><option value="none">None</option><option value="illustration">Illustrative food icons</option><option value="local">Local recipe photos</option></select><small>Local photos are optional; missing files fall back to icons.</small></label>
    <label>Default servings<select name="default_servings">${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}">${n}</option>`).join("")}</select><small>Used for recipe quantities and weekly shopping list.</small></label>
    <label>Corner radius<select name="corner_radius">${[0,8,12,16,20,24,32].map(n=>`<option value="${n}">${n} px</option>`).join("")}</select></label>
